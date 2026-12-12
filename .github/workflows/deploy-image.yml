@@ -4,9 +4,6 @@
 name: Deploy image
 
 on:
-  push:
-    branches:
-      - main # every branch your panel deploys from belongs here
   workflow_dispatch:
 
 concurrency:

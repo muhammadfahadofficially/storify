@@ -13,10 +13,10 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 40
     steps:
-      - name: Checkout repo
+      - name: Checkout repository
         uses: actions/checkout@v4
 
-      - name: Add 8GB swap (prevents OOM crash)
+      - name: Add 8GB swap
         run: |
           sudo swapoff -a
           sudo rm -f /mnt/swapfile
@@ -24,20 +24,17 @@ jobs:
           sudo chmod 600 /mnt/swapfile
           sudo mkswap /mnt/swapfile
           sudo swapon /mnt/swapfile
+          free -h
 
-      - name: Setup Node 24
+      - name: Set up Node.js 24
         uses: actions/setup-node@v4
         with:
           node-version: "24"
 
-      - name: Enable pnpm & install
-        working-directory: Storify-main-app
-        run: |
-          corepack enable
-          pnpm install --frozen-lockfile
+      - name: Enable Corepack and install dependencies
+        run: corepack enable && pnpm install --frozen-lockfile
 
-      - name: Build Storify v3.2
-        working-directory: Storify-main-app
+      - name: Build Storify v3.2.0
         env:
           NEXT_TELEMETRY_DISABLED: "1"
           BUILD_SOURCE_MAPS: "false"
@@ -47,15 +44,21 @@ jobs:
           NEXT_PUBLIC_DEMO_MODE: "false"
         run: pnpm build
 
-      - name: Package flattened prebuilt ZIP
-        working-directory: Storify-main-app
+      - name: Verify build output
         run: |
-          zip -rq ../Storify-v3.2-Prebuilt.zip . \
-            -x "node_modules/*" ".next/cache/*" ".git/*"
+          if [ ! -f .next/BUILD_ID ]; then
+            echo "::error::.next/BUILD_ID is missing; the Next.js build did not produce the expected output."
+            exit 1
+          fi
+
+      - name: Create flattened prebuilt ZIP
+        run: |
+          zip -rq /tmp/Storify-v3.2-Prebuilt.zip . -x "node_modules/*" ".next/cache/*" ".git/*" ".env"
+          ls -lh /tmp/Storify-v3.2-Prebuilt.zip
 
       - name: Upload ZIP artifact
         uses: actions/upload-artifact@v4
         with:
           name: Storify-v3.2-Prebuilt
-          path: Storify-v3.2-Prebuilt.zip
+          path: /tmp/Storify-v3.2-Prebuilt.zip
           retention-days: 3
