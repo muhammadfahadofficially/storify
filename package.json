@@ -6,6 +6,7 @@
   "scripts": {
     "dev": "next dev --webpack",
     "build": "node --max-old-space-size=6144 node_modules/next/dist/bin/next build && node scripts/check-dynamic-chunks.mjs --repair",
+    "build:prebuilt": "node scripts/check-dynamic-chunks.mjs",
     "start": "next start",
     "lint": "eslint --quiet",
     "typecheck": "tsc --noEmit",

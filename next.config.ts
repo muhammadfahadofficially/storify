@@ -67,6 +67,7 @@ function envMegabytes(name: string, fallback: number): number {
 }
 
 const nextConfig: NextConfig = {
+  output: "standalone",
   // Pages rendered on demand and `unstable_cache` data are kept in memory,
   // never written to disk — Next's own cache kept every URL it rendered in
   // `.next` for good, so a crawl could fill the disk. See cache-handler.cjs.

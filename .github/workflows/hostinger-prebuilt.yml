@@ -6,7 +6,7 @@ on:
       app_url:
         description: "Your live URL (no trailing slash)"
         required: true
-        default: "https://decisive-silver-bison-36.hostingersite.com"
+        default: "https://triumphant-teal-raven-31.hostingersite.com"
 
 jobs:
   build-zip:
@@ -48,6 +48,10 @@ jobs:
         run: |
           if [ ! -f .next/BUILD_ID ]; then
             echo "::error::.next/BUILD_ID is missing; the Next.js build did not produce the expected output."
+            exit 1
+          fi
+          if [ ! -f .next/standalone/server.js ]; then
+            echo "::error::.next/standalone/server.js is missing; the Next.js build did not produce standalone output."
             exit 1
           fi
 
