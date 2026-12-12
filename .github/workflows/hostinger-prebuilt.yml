@@ -1,0 +1,61 @@
+name: Build Hostinger Prebuilt ZIP
+
+on:
+  workflow_dispatch:
+    inputs:
+      app_url:
+        description: "Your live URL (no trailing slash)"
+        required: true
+        default: "https://decisive-silver-bison-36.hostingersite.com"
+
+jobs:
+  build-zip:
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    steps:
+      - name: Checkout repo
+        uses: actions/checkout@v4
+
+      - name: Add 8GB swap (prevents OOM crash)
+        run: |
+          sudo swapoff -a
+          sudo rm -f /mnt/swapfile
+          sudo fallocate -l 8G /mnt/swapfile
+          sudo chmod 600 /mnt/swapfile
+          sudo mkswap /mnt/swapfile
+          sudo swapon /mnt/swapfile
+
+      - name: Setup Node 24
+        uses: actions/setup-node@v4
+        with:
+          node-version: "24"
+
+      - name: Enable pnpm & install
+        working-directory: Storify-main-app
+        run: |
+          corepack enable
+          pnpm install --frozen-lockfile
+
+      - name: Build Storify v3.2
+        working-directory: Storify-main-app
+        env:
+          NEXT_TELEMETRY_DISABLED: "1"
+          BUILD_SOURCE_MAPS: "false"
+          NEXT_PUBLIC_APP_URL: ${{ inputs.app_url }}
+          NEXT_PUBLIC_APP_NAME: "Storify"
+          DEMO_MODE: "false"
+          NEXT_PUBLIC_DEMO_MODE: "false"
+        run: pnpm build
+
+      - name: Package flattened prebuilt ZIP
+        working-directory: Storify-main-app
+        run: |
+          zip -rq ../Storify-v3.2-Prebuilt.zip . \
+            -x "node_modules/*" ".next/cache/*" ".git/*"
+
+      - name: Upload ZIP artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: Storify-v3.2-Prebuilt
+          path: Storify-v3.2-Prebuilt.zip
+          retention-days: 3
